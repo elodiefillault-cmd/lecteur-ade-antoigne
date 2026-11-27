@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADE – École d’Antoigné – 2026-2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;color:#202124;font-family:Arial,Helvetica,sans-serif}
+header{padding:18px 12px 10px;text-align:center}
+h1{font-size:clamp(18px,3vw,25px);margin:0 0 6px}
+#counter{font-size:14px;color:#555}
+main{width:min(50%,800px);margin:10px auto 24px}
+.viewer{background:white;border-radius:8px;box-shadow:0 2px 12px #0002;overflow:hidden}
+img{display:block;width:100%;height:auto}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px}
+button{border:0;border-radius:6px;padding:11px 18px;background:#397f83;color:white;font-size:16px;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+#pageLabel{font-size:14px;color:#444}
+footer{text-align:center;color:#666;font-size:12px;padding:0 12px 20px}
+@media(max-width:800px){main{width:100%;margin:8px auto 20px}.viewer{border-radius:0}.controls{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>ADE – École d’Antoigné – 2026-2027</h1>
+<div id="counter">Période 1 sur 2</div>
+</header>
+<main>
+<section class="viewer" aria-label="Présentation des périodes ADE">
+<img id="slide" src="pages/periode-1.png" alt="Programme ADE – période 1">
+<div class="controls">
+<button id="prev" type="button" disabled>← Précédent</button>
+<span id="pageLabel">1 / 2</span>
+<button id="next" type="button">Suivant →</button>
+</div>
+</section>
+</main>
+<footer>Utilisez les flèches pour passer d’une période à l’autre.</footer>
+<script>
+const slides = [
+  {src:"pages/periode-1.png", alt:"Programme ADE de l’école d’Antoigné – période 1"},
+  {src:"pages/periode-2.png", alt:"Programme ADE de l’école d’Antoigné – période 2"}
+];
+let current = 0;
+const img = document.getElementById("slide");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+const label = document.getElementById("pageLabel");
+const counter = document.getElementById("counter");
+function show(index){
+  current = Math.max(0, Math.min(slides.length-1, index));
+  img.src = slides[current].src;
+  img.alt = slides[current].alt;
+  label.textContent = `${current+1} / ${slides.length}`;
+  counter.textContent = `Période ${current+1} sur ${slides.length}`;
+  prev.disabled = current === 0;
+  next.disabled = current === slides.length-1;
+}
+prev.addEventListener("click",()=>show(current-1));
+next.addEventListener("click",()=>show(current+1));
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft") show(current-1);
+  if(e.key==="ArrowRight") show(current+1);
+});
+let touchX = null;
+img.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+img.addEventListener("touchend",e=>{
+  if(touchX===null)return;
+  const dx=e.changedTouches[0].screenX-touchX;
+  if(Math.abs(dx)>45) show(current+(dx<0?1:-1));
+  touchX=null;
+},{passive:true});
+</script>
+</body>
+</html>
